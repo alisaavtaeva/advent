@@ -4,192 +4,1857 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#191a22">
+  <meta name="description" content="Мой новогодний адвент уборки">
   <title>Clean Advent</title>
-  <link rel="stylesheet" href="styles.css">
-  <link rel="manifest" href="manifest.json">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* ========== RESET & BASE ========== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #0f1116;
+      --surface: #191c24;
+      --surface-2: #21252f;
+      --border: #2e3442;
+      --text: #eef2f6;
+      --text-muted: #8e97a8;
+      --accent: #6ec8b0;
+      --accent-dark: #3a8f78;
+      --gold: #e6c977;
+      --danger: #e26d6d;
+      --radius: 20px;
+      --radius-sm: 12px;
+      --shadow: 0 18px 40px -12px rgba(0,0,0,0.7);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 90px;
+    }
+
+    /* ========== APP LAYOUT ========== */
+    .app {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 20px 0;
+    }
+
+    /* ========== TOPBAR ========== */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0 20px;
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      z-index: 30;
+      border-bottom: 1px solid transparent;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      background: var(--accent);
+      color: #0a1a14;
+      font-size: 22px;
+      font-weight: 800;
+      border-radius: 14px;
+      box-shadow: 0 0 24px rgba(110, 200, 176, 0.3);
+    }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.6px;
+      color: var(--text-muted);
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      font-size: 20px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      display: grid;
+      place-items: center;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-2);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* ========== HERO ========== */
+    .hero {
+      padding: 24px 0 8px;
+      text-align: center;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2.4px;
+      color: var(--accent);
+      border: 1px solid rgba(110,200,176,0.35);
+      padding: 6px 16px;
+      border-radius: 100px;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-size: clamp(26px, 5vw, 40px);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.5px;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 15px;
+      max-width: 420px;
+      margin: 0 auto 28px;
+    }
+
+    /* ========== PROGRESS CARD ========== */
+    .progress-card {
+      background: linear-gradient(150deg, var(--surface) 0%, #1d2029 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 22px 18px;
+      text-align: left;
+      margin-top: 8px;
+    }
+
+    .progress-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .muted {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .progress-heading h2 {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1.1;
+      color: var(--accent);
+    }
+
+    .progress-count {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      padding: 6px 14px;
+      border-radius: 100px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-track {
+      background: #0c0e12;
+      border-radius: 100px;
+      height: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-dark), var(--accent));
+      border-radius: 100px;
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 0 14px rgba(110, 200, 176, 0.45);
+    }
+
+    .progress-bottom {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 10px;
+      font-weight: 500;
+    }
+
+    /* ========== SECTIONS ========== */
+    .section {
+      margin-top: 36px;
+    }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 18px;
+    }
+
+    .section-heading h2 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .calendar-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 100px;
+    }
+
+    /* ========== CALENDAR GRID ========== */
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .calendar {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+    }
+
+    .day-cell {
+      aspect-ratio: 1 / 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.2s, background 0.2s;
+      position: relative;
+      user-select: none;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .day-cell:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent-dark);
+    }
+
+    .day-cell:active {
+      transform: scale(0.96);
+    }
+
+    .day-number {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .day-icon {
+      font-size: 16px;
+      line-height: 1;
+      opacity: 0.8;
+    }
+
+    .day-cell.done {
+      background: rgba(110, 200, 176, 0.12);
+      border-color: var(--accent-dark);
+    }
+
+    .day-cell.done .day-number {
+      color: var(--accent);
+    }
+
+    .day-cell.done::after {
+      content: '✓';
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      font-size: 10px;
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .day-cell.open {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(230, 201, 119, 0.15);
+    }
+
+    .day-cell.open .day-number {
+      color: var(--gold);
+    }
+
+    .day-cell.locked {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .day-cell.locked:hover {
+      transform: none;
+      border-color: var(--border);
+    }
+
+    .day-cell.locked .day-icon {
+      filter: grayscale(1);
+    }
+
+    .day-cell .lock-icon {
+      font-size: 10px;
+      color: var(--text-muted);
+      position: absolute;
+      bottom: 6px;
+      right: 8px;
+    }
+
+    /* ========== LEGEND ========== */
+    .legend {
+      display: flex;
+      gap: 20px;
+      margin-top: 18px;
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      font-weight: 500;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .dot-done { background: var(--accent); }
+    .dot-open { background: var(--gold); }
+    .dot-locked { background: #4a5162; }
+
+    /* ========== TODAY CARD ========== */
+    .today-card {
+      background: linear-gradient(140deg, #232834 0%, #191c24 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-top: 36px;
+      box-shadow: var(--shadow);
+    }
+
+    .today-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .today-icon {
+      font-size: 22px;
+      color: var(--gold);
+    }
+
+    .today-card h2 {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .today-card p {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 18px;
+      max-width: 560px;
+    }
+
+    /* ========== BUTTONS ========== */
+    .primary-btn {
+      background: var(--accent);
+      color: #0a1a14;
+      border: none;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 14px 24px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      letter-spacing: 0.3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .primary-btn:hover {
+      background: #84d6c0;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.97);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .secondary-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 11px 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .secondary-btn:hover {
+      background: #2a303d;
+    }
+
+    .danger-btn {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid rgba(226, 109, 109, 0.35);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 13px 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 14px;
+      transition: background 0.2s;
+    }
+
+    .danger-btn:hover {
+      background: rgba(226, 109, 109, 0.1);
+    }
+
+    .full-btn {
+      width: 100%;
+      margin-top: 14px;
+    }
+
+    /* ========== STATS ========== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.2s;
+    }
+
+    .stat-card:hover {
+      border-color: var(--accent-dark);
+    }
+
+    .stat-icon {
+      font-size: 20px;
+      margin-bottom: 6px;
+    }
+
+    .stat-card strong {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--accent);
+    }
+
+    .stat-card span:last-child {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      letter-spacing: 0.4px;
+    }
+
+    /* ========== ROUTINE ========== */
+    .routine-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .routine-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: border-color 0.2s;
+    }
+
+    .routine-item:hover {
+      border-color: var(--accent-dark);
+    }
+
+    .routine-item > span {
+      font-size: 22px;
+      width: 40px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .routine-item div {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .routine-item b {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .routine-item small {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ========== ACHIEVEMENTS ========== */
+    .achievement-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .achievement {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: opacity 0.3s, border-color 0.2s;
+    }
+
+    .achievement.locked {
+      opacity: 0.4;
+    }
+
+    .achievement-icon {
+      font-size: 26px;
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      background: var(--surface-2);
+      border-radius: 12px;
+    }
+
+    .achievement.unlocked .achievement-icon {
+      background: rgba(230, 201, 119, 0.12);
+      box-shadow: 0 0 16px rgba(230, 201, 119, 0.2);
+    }
+
+    .achievement-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .achievement-text b {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .achievement-text small {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* ========== BOTTOM NAV ========== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 17, 22, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+      z-index: 40;
+    }
+
+    .nav-item {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 24px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .nav-item span {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .nav-item.active {
+      color: var(--accent);
+      background: rgba(110, 200, 176, 0.1);
+    }
+
+    .nav-item:hover {
+      color: var(--text);
+    }
+
+    /* ========== MODALS ========== */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 6, 9, 0.75);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      padding: 0;
+    }
+
+    .modal.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-content {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px 24px 0 0;
+      width: 100%;
+      max-width: 540px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 28px 24px calc(28px + env(safe-area-inset-bottom, 0px));
+      position: relative;
+      transform: translateY(30px);
+      transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+      box-shadow: 0 -10px 60px rgba(0,0,0,0.6);
+    }
+
+    .modal.active .modal-content {
+      transform: translateY(0);
+    }
+
+    @media (min-width: 600px) {
+      .modal {
+        align-items: center;
+        padding: 20px;
+      }
+      .modal-content {
+        border-radius: 24px;
+        transform: translateY(16px) scale(0.97);
+      }
+      .modal.active .modal-content {
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 15px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.2s;
+      z-index: 2;
+    }
+
+    .modal-close:hover {
+      background: #333a48;
+    }
+
+    .modal-symbol {
+      font-size: 44px;
+      text-align: center;
+      margin: 8px 0 12px;
+    }
+
+    .modal-content .muted {
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .modal-content h2 {
+      font-size: 24px;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 10px;
+      letter-spacing: -0.3px;
+    }
+
+    .modal-content > p {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 22px;
+      line-height: 1.6;
+    }
+
+    /* ========== TASK LIST ========== */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .task-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      user-select: none;
+    }
+
+    .task-item:hover {
+      border-color: var(--accent-dark);
+    }
+
+    .task-check {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      color: transparent;
+      flex-shrink: 0;
+      transition: all 0.2s;
+      background: transparent;
+    }
+
+    .task-item.done .task-check {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0a1a14;
+      font-weight: 800;
+    }
+
+    .task-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      transition: color 0.2s;
+    }
+
+    .task-item.done .task-text {
+      color: var(--text-muted);
+      text-decoration: line-through;
+      text-decoration-color: var(--accent-dark);
+    }
+
+    .task-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .task-percent {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    /* ========== SETTINGS ========== */
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .setting-row:last-of-type {
+      border-bottom: none;
+      margin-bottom: 8px;
+    }
+
+    .setting-row div {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .setting-row b {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .setting-row small {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    input[type="time"] {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 10px;
+      outline: none;
+    }
+
+    input[type="time"]:focus {
+      border-color: var(--accent-dark);
+    }
+
+    .small-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 18px;
+      line-height: 1.5;
+    }
+
+    /* ========== TOAST ========== */
+    .toast {
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--surface-2);
+      border: 1px solid var(--accent-dark);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 13px 26px;
+      border-radius: 100px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s, transform 0.3s;
+      z-index: 200;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ========== SCROLLBAR ========== */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3a4150;
+      border-radius: 100px;
+    }
+
+    /* ========== UTILS ========== */
+    .hidden {
+      display: none !important;
+    }
+  </style>
 </head>
 
 <body>
-<div class="app">
+  <div class="app">
 
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-icon">✳</div>
-      <div>
-        <div class="brand-name">CLEAN ADVENT</div>
-        <div class="brand-sub">YOUR DECEMBER PROJECT</div>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">✳</div>
+        <div>
+          <div class="brand-name">CLEAN ADVENT</div>
+          <div class="brand-sub">YOUR DECEMBER PROJECT</div>
+        </div>
       </div>
-    </div>
-    <button class="icon-btn" id="settingsBtn" aria-label="Настройки">⚙</button>
-  </header>
+      <button class="icon-btn" id="settingsBtn" aria-label="Настройки">⚙</button>
+    </header>
 
-  <main>
-    <section class="hero">
-      <div class="hero-tag">✦ DECEMBER 2026</div>
-      <h1>Порядок начинается<br>с маленьких шагов.</h1>
-      <p>25 дней заботы о доме и немного новогоднего волшебства.</p>
+    <main>
+      <section class="hero" id="calendar">
+        <div class="hero-tag">✦ DECEMBER 2026</div>
+        <h1>Порядок начинается<br>с маленьких шагов.</h1>
+        <p>25 дней заботы о доме и немного новогоднего волшебства.</p>
 
-      <div class="progress-card">
-        <div class="progress-heading">
-          <div>
-            <span class="muted">ОБЩИЙ ПРОГРЕСС</span>
-            <h2 id="progressPercent">0%</h2>
+        <div class="progress-card">
+          <div class="progress-heading">
+            <div>
+              <span class="muted">ОБЩИЙ ПРОГРЕСС</span>
+              <h2 id="progressPercent">0%</h2>
+            </div>
+            <div class="progress-count" id="progressCount">0 / 25</div>
           </div>
-          <div class="progress-count" id="progressCount">0 / 25</div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressBar"></div>
+          </div>
+          <div class="progress-bottom">
+            <span id="completedText">Начни свой адвент!</span>
+            <span>30 декабря ✦</span>
+          </div>
         </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="progressBar"></div>
+      </section>
+
+      <section class="section">
+        <div class="section-heading">
+          <div>
+            <span class="muted">YOUR CALENDAR</span>
+            <h2>Адвент-календарь</h2>
+          </div>
+          <span class="calendar-label">06 — 30 DEC</span>
         </div>
-        <div class="progress-bottom">
-          <span id="completedText">Начни свой адвент!</span>
-          <span>30 декабря ✦</span>
+
+        <div class="calendar" id="calendarGrid"></div>
+
+        <div class="legend">
+          <span><i class="dot dot-done"></i> Выполнено</span>
+          <span><i class="dot dot-open"></i> Открыто</span>
+          <span><i class="dot dot-locked"></i> Закрыто</span>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="section">
-      <div class="section-heading">
-        <div>
-          <span class="muted">YOUR CALENDAR</span>
-          <h2>Адвент-календарь</h2>
+      <section class="today-card">
+        <div class="today-top">
+          <span class="muted">TODAY'S MISSION</span>
+          <span class="today-icon">✧</span>
         </div>
-        <span class="calendar-label">06 — 30 DEC</span>
-      </div>
+        <h2 id="todayTitle">Твоё задание ждёт</h2>
+        <p id="todayDescription">Открой сегодняшнее окошко адвента.</p>
+        <button class="primary-btn" id="todayBtn">Открыть подарок ↗</button>
+      </section>
 
-      <div class="calendar" id="calendar"></div>
-
-      <div class="legend">
-        <span><i class="dot dot-done"></i> Выполнено</span>
-        <span><i class="dot dot-open"></i> Открыто</span>
-        <span><i class="dot dot-locked"></i> Закрыто</span>
-      </div>
-    </section>
-
-    <section class="today-card" id="todayCard">
-      <div class="today-top">
-        <span class="muted">TODAY'S MISSION</span>
-        <span class="today-icon">✧</span>
-      </div>
-      <h2 id="todayTitle">Твоё задание ждёт</h2>
-      <p id="todayDescription">Открой сегодняшнее окошко адвента.</p>
-      <button class="primary-btn" id="todayBtn">Открыть подарок ↗</button>
-    </section>
-
-    <section class="section">
-      <div class="section-heading">
-        <div>
-          <span class="muted">YOUR ACTIVITY</span>
-          <h2>Моя статистика</h2>
+      <section class="section" id="stats">
+        <div class="section-heading">
+          <div>
+            <span class="muted">YOUR ACTIVITY</span>
+            <h2>Моя статистика</h2>
+          </div>
         </div>
-      </div>
 
-      <div class="stats-grid">
-        <div class="stat-card">
-          <span class="stat-icon">🎁</span>
-          <strong id="openedCount">0</strong>
-          <span>Открыто ячеек</span>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-icon">🎁</span>
+            <strong id="openedCount">0</strong>
+            <span>Открыто ячеек</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-icon">✓</span>
+            <strong id="tasksCount">0</strong>
+            <span>Дел выполнено</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-icon">🔥</span>
+            <strong id="streakCount">0</strong>
+            <span>Дней подряд</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-icon">✦</span>
+            <strong id="achievementCount">0</strong>
+            <span>Достижений</span>
+          </div>
         </div>
-        <div class="stat-card">
-          <span class="stat-icon">✓</span>
-          <strong id="tasksCount">0</strong>
-          <span>Дел выполнено</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-icon">🔥</span>
-          <strong id="streakCount">0</strong>
-          <span>Дней подряд</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-icon">✦</span>
-          <strong id="achievementCount">0</strong>
-          <span>Достижений</span>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="section">
-      <div class="section-heading">
-        <div>
-          <span class="muted">DAILY ROUTINE</span>
-          <h2>Регулярные дела</h2>
+      <section class="section" id="routine">
+        <div class="section-heading">
+          <div>
+            <span class="muted">DAILY ROUTINE</span>
+            <h2>Регулярные дела</h2>
+          </div>
         </div>
-      </div>
-      <div class="routine-list">
-        <div class="routine-item"><span>🛏️</span><div><b>Постельное бельё</b><small>Каждые 4 дня</small></div></div>
-        <div class="routine-item"><span>🧺</span><div><b>Стирка</b
-><small>Каждые 3 дня</small></div></div>
-        <div class="routine-item"><span>👕</span><div><b>Развесить вещи</b><small>На следующий день после стирки</small></div></div>
-        <div class="routine-item"><span>🗑️</span><div><b>Выкинуть мусор</b><small>Каждые 2 дня</small></div></div>
-      </div>
-    </section>
 
-    <section class="section">
-      <div class="section-heading">
-        <div>
-          <span class="muted">REWARDS</span>
-          <h2>Мои достижения</h2>
+        <div class="routine-list">
+          <div class="routine-item">
+            <span>🛏️</span>
+            <div><b>Постельное бельё</b><small>Каждые 4 дня</small></div>
+          </div>
+          <div class="routine-item">
+            <span>🧺</span>
+            <div><b>Стирка</b><small>Каждые 3 дня</small></div>
+          </div>
+          <div class="routine-item">
+            <span>👕</span>
+            <div><b>Развесить вещи</b><small>На следующий день после стирки</small></div>
+          </div>
+          <div class="routine-item">
+            <span>🗑️</span>
+            <div><b>Выкинуть мусор</b><small>Каждые 2 дня</small></div>
+          </div>
         </div>
-      </div>
-      <div class="achievement-list" id="achievements"></div>
-    </section>
-  </main>
+      </section>
 
-  <nav class="bottom-nav">
-    <button class="nav-item active" data-target="calendar"><span>▦</span>Календарь</button>
-    <button class="nav-item" data-target="stats"><span>◷</span>Статистика</button>
-    <button class="nav-item" data-target="routine"><span>✧</span>Рутина</button>
-  </nav>
+      <section class="section">
+        <div class="section-heading">
+          <div>
+            <span class="muted">REWARDS</span>
+            <h2>Мои достижения</h2>
+          </div>
+        </div>
+        <div class="achievement-list" id="achievements"></div>
+      </section>
+    </main>
 
-</div>
-
-<!-- ОКНО ЗАДАНИЯ -->
-<div class="modal" id="taskModal">
-  <div class="modal-content">
-    <button class="modal-close" id="closeModal">✕</button>
-    <div class="modal-symbol">🎁</div>
-    <span class="muted" id="modalDate">DECEMBER 06</span>
-    <h2 id="modalTitle">Название задания</h2>
-    <p id="modalDescription"></p>
-    <div class="task-list" id="taskList"></div>
-    <div class="task-footer">
-      <span id="taskProgress">0 / 0 выполнено</span>
-      <span class="task-percent" id="taskPercent">0%</span>
-    </div>
-    <div class="progress-track">
-      <div class="progress-fill" id="taskProgressBar"></div>
-    </div>
-    <button class="primary-btn full-btn" id="finishBtn">Завершить день ✓</button>
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-target="calendar">
+        <span>▦</span>Календарь
+      </button>
+      <button class="nav-item" data-target="stats">
+        <span>◷</span>Статистика
+      </button>
+      <button class="nav-item" data-target="routine">
+        <span>✧</span>Рутина
+      </button>
+    </nav>
   </div>
-</div>
 
-<!-- НАСТРОЙКИ -->
-<div class="modal" id="settingsModal">
-  <div class="modal-content">
-    <button class="modal-close" id="closeSettings">✕</button>
-    <span class="muted">PERSONAL SETTINGS</span>
-    <h2>Настройки</h2>
+  <!-- ОКНО ЗАДАНИЯ -->
+  <div class="modal" id="taskModal">
+    <div class="modal-content">
+      <button class="modal-close" id="closeModal" aria-label="Закрыть">✕</button>
 
-    <div class="setting-row">
-      <div><b>Уведомления</b><small>Разрешить напоминания</small></div>
-      <button class="secondary-btn" id="notifyBtn">Включить</button>
+      <div class="modal-symbol" id="modalSymbol">🎁</div>
+      <span class="muted" id="modalDate">DECEMBER 06</span>
+      <h2 id="modalTitle">Название задания</h2>
+      <p id="modalDescription"></p>
+
+      <div class="task-list" id="taskList"></div>
+
+      <div class="task-footer">
+        <span id="taskProgress">0 / 0 выполнено</span>
+        <span class="task-percent" id="taskPercent">0%</span>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="taskProgressBar"></div>
+      </div>
+
+      <button class="primary-btn full-btn" id="finishBtn">
+        Завершить день ✓
+      </button>
     </div>
-
-    <div class="setting-row">
-      <div><b>Время напоминания</b><small>Когда напомнить об уборке</small></div>
-      <input type="time" id="reminderTime" value="19:00">
-    </div>
-
-    <button class="primary-btn full-btn" id="saveSettings">Сохранить настройки</button>
-    <button class="danger-btn" id="resetBtn">Сбросить весь прогресс</button>
-    <p class="small-note">Напоминания браузера работают при разрешённых уведомлениях. Для надёжных фоновых уведомлений потребуется push-сервис.</p>
   </div>
-</div>
 
-<div class="toast" id="toast"></div>
+  <!-- НАСТРОЙКИ -->
+  <div class="modal" id="settingsModal">
+    <div class="modal-content">
+      <button class="modal-close" id="closeSettings" aria-label="Закрыть">✕</button>
 
-<script src="app.js"></script>
+      <span class="muted">PERSONAL SETTINGS</span>
+      <h2>Настройки</h2>
+
+      <div class="setting-row">
+        <div>
+          <b>Уведомления</b>
+          <small>Разрешить напоминания</small>
+        </div>
+        <button class="secondary-btn" id="notifyBtn">Включить</button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <b>Время напоминания</b>
+          <small>Когда напомнить об уборке</small>
+        </div>
+        <input type="time" id="reminderTime" value="19:00">
+      </div>
+
+      <button class="primary-btn full-btn" id="saveSettings">
+        Сохранить настройки
+      </button>
+
+      <button class="secondary-btn full-btn" id="exportBtn">
+        Скачать резервную копию
+      </button>
+
+      <button class="danger-btn" id="resetBtn">
+        Сбросить весь прогресс
+      </button>
+
+      <p class="small-note">
+        Напоминания работают, пока сайт открыт. Для фоновых уведомлений
+        при закрытом сайте понадобится отдельный Push-сервис.
+      </p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function() {
+      'use strict';
+
+      // ========== DATA ==========
+      const DECEMBER_START = 6;
+      const DECEMBER_END = 30;
+      const TOTAL_DAYS = DECEMBER_END - DECEMBER_START + 1; // 25
+
+      const TASKS = [
+        { day: 6, title: 'Разобрать верхнюю полку шкафа', description: 'Начни с малого: освободи одну полку от лишнего. Сложи вещи, которые точно не носишь, в пакет для донатов.', icon: '🧥', items: ['Снять всё с полки', 'Протереть полку', 'Отложить ненужное', 'Вернуть только нужное'] },
+        { day: 7, title: 'Помыть люстру в гостиной', description: 'Сними плафоны, замочи в мыльной воде, протри основание. Верни всё на место — комната сразу засияет.', icon: '💡', items: ['Снять плафоны', 'Помыть и высушить', 'Протереть основание', 'Собрать обратно'] },
+        { day: 8, title: 'Разобрать обувь в прихожей', description: 'Перебери всю обувь. Летнюю — в коробки, грязную — в чистку, нелюбимую — на выход.', icon: '👟', items: ['Выставить всю обувь', 'Отсортировать по сезону', 'Почистить грязную', 'Убрать лишнюю'] },
+        { day: 9, title: 'Протереть подоконники', description: 'Сними с подоконников всё лишнее, протри влажной тряпкой с каплей уксуса. Верни только нужное.', icon: '🪟', items: ['Убрать предметы', 'Пропылесосить', 'Протереть влажной тряпкой', 'Вернуть декор'] },
+        { day: 10, title: 'Постирать шторы на кухне', description: 'Сними шторы, постирай в деликатном режиме и повесь обратно. Кухня станет светлее и свежее.', icon: '🪡', items: ['Снять шторы', 'Загрузить в стирку', 'Повесить обратно', 'Проверить карниз'] },
+        { day: 11, title: 'Разобрать холодильник', description: 'Выброси просрочку, протри полки, проверь запасы. Положи на полку салфетку с содой от запахов.', icon: '🧊', items: ['Вынуть все продукты', 'Выбросить просрочку', 'Помыть полки', 'Расставить обратно'] },
+        { day: 12, title: 'Помыть микроволновку', description: 'Поставь миску с водой и лимоном на 5 минут — пар размягчит грязь. Протри внутри и снаружи.', icon: '♨️', items: ['Прогреть с лимоном', 'Протереть внутри', 'Помыть дверцу', 'Протереть снаружи'] },
+        { day: 13, title: 'Разобрать книжную полку', description: 'Сними все книги, протри полку. Отложи те, что уже прочитаны или не нужны. Расставь по цветам или темам.', icon: '📚', items: ['Снять книги', 'Протереть полку', 'Отложить ненужные', 'Расставить красиво'] },
+        { day: 14, title: 'Почистить стиральную машину', description: 'Запусти цикл с лимонной кислотой или специальным средством. Протри барабан и резинку.', icon: '🧼', items: ['Запустить очистку', 'Протереть барабан', 'Проверить фильтр', 'Оставить дверцу открытой'] },
+        { day: 15, title: 'Помыть вытяжку на кухне', description: 'Сними фильтры, замочи в горячей воде с жидким мылом. Протри корпус. Поставь обратно.', icon: '💨', items: ['Снять фильтры', 'Замочить и помыть', 'Протереть корпус', 'Установить обратно'] },
+        { day: 16, title: 'Разобрать аптечку', description: 'Проверь сроки годности лекарств. Выбрось просроченные. Составь список того, что нужно докупить.', icon: '💊', items: ['Вынуть всё', 'Проверить сроки', 'Выбросить просрочку', 'Составить список'] },
+        { day: 17, title: 'Помыть полы с ароматом', description: 'Добавь в воду несколько капель хвойного эфирного масла. Промой полы во всех комнатах — запах праздника!', icon: '🌲', items: ['Пропылесосить', 'Помыть полы', 'Добавить аромат', 'Проветрить'] },
+        { day: 18, title: 'Разобрать сумки и рюкзаки', description: 'Вытряхни все сумки. Найди забытые чеки, мелочь, потерянные вещи. Протри внутренности влажной салфеткой.', icon: '👜', items: ['Вынуть всё', 'Выбросить мусор', 'Протереть внутри', 'Сложить нужное'] },
+        { day: 19, title: 'Почистить зеркала и стекла', description: 'Помой все зеркала и стеклянные поверхности. Используй средство для стёкол и бумажное полотенце.', icon: '🪞', items: ['Сбрызнуть средством', 'Протереть зеркала', 'Отполировать', 'Проверить углы'] },
+        { day: 20, title: 'Разобрать балкон', description: 'Выйди на балкон и убери всё лишнее. Подмети, протри перила. Поставь туда зимний декор.', icon: '🏗️', items: ['Убрать хлам', 'Подмести', 'Протереть перила', 'Поставить декор'] },
+        { day: 21, title: 'Помыть двери и ручки', description: 'Протри все двери и ручки дезинфицирующим средством. Особое внимание — кухне и ванной.', icon: '🚪', items: ['Протереть двери', 'Продезинфицировать ручки', 'Проверить петли', 'Отполировать'] },
+        { day: 22, title: 'Разобрать косметику', description: 'Проверь сроки годности косметики. Выбрось старое. Помой кисти и спонжи.', icon: '💄', items: ['Вынуть всё', 'Проверить сроки', 'Выбросить старое', 'Помыть кисти'] },
+        { day: 23, title: 'Помыть люстру в спальне', description: 'Сними плафоны, помой, протри основание. Пока сохнут — протри стены вокруг.', icon: '🛏️', items: ['Снять плафоны', 'Помыть и высушить', 'Протереть стены', 'Собрать обратно'] },
+        { day: 24, title: 'Разобрать шкаф с постельным', description: 'Перебери постельное бельё. Сложи комплекты вместе, отложи ветхое. Добавь саше с лавандой.', icon: '🛌', items: ['Вынуть всё', 'Собрать комплекты', 'Отложить ветхое', 'Добавить саше'] },
+        { day: 25, title: 'Помыть кухонные шкафы', description: 'Протри все дверцы шкафов с обезжиривателем. Внутри — влажной тряпкой. Кухня будет блестеть!', icon: '🧽', items: ['Протереть дверцы', 'Помыть внутри', 'Проверить углы', 'Отполировать'] },
+        { day: 26, title: 'Почистить духовку', description: 'Нанеси пасту из соды и воды на стенки, оставь на ночь. Утром смой и протри начисто.', icon: '🔥', items: ['Нанести пасту', 'Оставить на ночь', 'Смыть утром', 'Протереть начисто'] },
+        { day: 27, title: 'Разобрать игрушки и хобби', description: 'Перебери всё, что связано с хобби. Отложи то, что больше не нужно. Организуй хранение.', icon: '🧩', items: ['Вынуть всё', 'Отсортировать', 'Отложить ненужное', 'Организовать'] },
+        { day: 28, title: 'Помыть ванную комнату', description: 'Особое внимание — швам плитки и углам. Используй щётку и средство от налёта. Промой всё начисто.', icon: '🛁', items: ['Нанести средство', 'Почистить швы', 'Промыть всё', 'Отполировать'] },
+        { day: 29, title: 'Проветрить и освежить', description: 'Открой окна настежь на 15 минут. Пройдись по комнатам с освежителем или ароматной свечой.', icon: '🌬️', items: ['Открыть окна', 'Проветрить', 'Освежить', 'Закрыть окна'] },
+        { day: 30, title: 'Финальный штрих — новогодний декор', description: 'Повесь гирлянду, поставь свечи, разложи мандарины. Дом готов к празднику!', icon: '🎄', items: ['Повесить гирлянду', 'Поставить свечи', 'Разложить мандарины', 'Сделать фото'] }
+      ];
+
+      const ACHIEVEMENTS = [
+        { id: 'first', icon: '🌟', title: 'Первый шаг', desc: 'Открыть первую ячейку', condition: (state) => state.openedDays.size >= 1 },
+        { id: 'five', icon: '🎯', title: 'Пять дней', desc: 'Открыть 5 ячеек', condition: (state) => state.openedDays.size >= 5 },
+        { id: 'ten', icon: '🔥', title: 'Половина пути', desc: 'Открыть 10 ячеек', condition: (state) => state.openedDays.size >= 10 },
+        { id: 'all', icon: '🏆', title: 'Всё готово!', desc: 'Открыть все 25 ячеек', condition: (state) => state.openedDays.size >= 25 },
+        { id: 'streak3', icon: '⚡', title: 'Три подряд', desc: 'Три дня подряд', condition: (state) => state.streak >= 3 },
+        { id: 'streak7', icon: '🌪️', title: 'Неделя силы', desc: 'Семь дней подряд', condition: (state) => state.streak >= 7 },
+        { id: 'tasks10', icon: '✅', title: 'Десять дел', desc: 'Выполнить 10 задач', condition: (state) => state.tasksDone >= 10 },
+        { id: 'tasks50', icon: '💪', title: 'Полсотни!', desc: 'Выполнить 50 задач', condition: (state) => state.tasksDone >= 50 },
+        { id: 'allday', icon: '🎁', title: 'Полный день', desc: 'Завершить все дела дня', condition: (state) => state.completedAllDays >= 1 }
+      ];
+
+      // ========== STATE ==========
+      const STORAGE_KEY = 'cleanAdvent_v1';
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const data = JSON.parse(raw);
+            return {
+              openedDays: new Set(data.openedDays || []),
+              completedTasks: data.completedTasks || {},
+              streak: data.streak || 0,
+              lastOpenedDate: data.lastOpenedDate || null,
+              tasksDone: data.tasksDone || 0,
+              completedAllDays: data.completedAllDays || 0,
+              achievements: new Set(data.achievements || []),
+              settings: data.settings || { notify: false, reminderTime: '19:00' }
+            };
+          }
+        } catch (e) { /* ignore */ }
+        return {
+          openedDays: new Set(),
+          completedTasks: {},
+          streak: 0,
+          lastOpenedDate: null,
+          tasksDone: 0,
+          completedAllDays: 0,
+          achievements: new Set(),
+          settings: { notify: false, reminderTime: '19:00' }
+        };
+      }
+
+      function saveState() {
+        const data = {
+          openedDays: [...state.openedDays],
+          completedTasks: state.completedTasks,
+          streak: state.streak,
+          lastOpenedDate: state.lastOpenedDate,
+          tasksDone: state.tasksDone,
+          completedAllDays: state.completedAllDays,
+          achievements: [...state.achievements],
+          settings: state.settings
+        };
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) { /* ignore */ }
+      }
+
+      let state = loadState();
+      let currentDay = null; // which day's modal is open
+      let activeModal = null;
+
+      // ========== HELPERS ==========
+      function getDayIndex(day) {
+        return day - DECEMBER_START;
+      }
+
+      function getDayTask(day) {
+        return TASKS[getDayIndex(day)];
+      }
+
+      function isDayOpened(day) {
+        return state.openedDays.has(day);
+      }
+
+      function isDayUnlocked(day) {
+        // A day is unlocked if it's today (or earlier) — based on real date
+        // For demo, we'll unlock days up to current date, but we can also allow
+        // user to open days sequentially. Let's make all days up to today unlocked,
+        // and earlier days also unlocked (for testing we can open any past day).
+        const now = new Date();
+        const currentYear = now.getFullYear();
+        const currentMonth = now.getMonth(); // 0-indexed
+        const currentDate = now.getDate();
+
+        // December 2026
+        const isDecember = (currentMonth === 11 && currentYear === 2026);
+        const isBeforeDecember = (currentYear < 2026 || (currentYear === 2026 && currentMonth < 11));
+
+        if (isBeforeDecember) return false;
+
+        if (isDecember) {
+          return day <= currentDate;
+        }
+
+        // After December 2026 — all unlocked
+        if (currentYear > 2026 || (currentYear === 2026 && currentMonth > 11)) {
+          return true;
+        }
+
+        return false;
+      }
+
+      function isToday(day) {
+        const now = new Date();
+        return now.getFullYear() === 2026 && now.getMonth() === 11 && now.getDate() === day;
+      }
+
+      function getTotalTasks(day) {
+        const task = getDayTask(day);
+        return task ? task.items.length : 0;
+      }
+
+      function getCompletedTasks(day) {
+        return state.completedTasks[day] || [];
+      }
+
+      function isTaskDone(day, taskIndex) {
+        return getCompletedTasks(day).includes(taskIndex);
+      }
+
+      function getDayProgress(day) {
+        const total = getTotalTasks(day);
+        const done = getCompletedTasks(day).length;
+        return { done, total, percent: total ? Math.round((done / total) * 100) : 0 };
+      }
+
+      function isDayFullyCompleted(day) {
+        const p = getDayProgress(day);
+        return p.total > 0 && p.done === p.total;
+      }
+
+      function getTotalProgress() {
+        const totalTasks = TASKS.reduce((sum, t) => sum + t.items.length, 0);
+        const doneTasks = Object.values(state.completedTasks).reduce((sum, arr) => sum + arr.length, 0);
+        const opened = state.openedDays.size;
+        return {
+          opened,
+          total: TOTAL_DAYS,
+          percent: Math.round((opened / TOTAL_DAYS) * 100),
+          tasksDone: state.tasksDone,
+          totalTasks
+        };
+      }
+
+      // ========== RENDER ==========
+      function renderAll() {
+        renderProgress();
+        renderCalendar();
+        renderToday();
+        renderStats();
+        renderAchievements();
+      }
+
+      function renderProgress() {
+        const p = getTotalProgress();
+        document.getElementById('progressPercent').textContent = p.percent + '%';
+        document.getElementById('progressCount').textContent = p.opened + ' / ' + p.total;
+        document.getElementById('progressBar').style.width = p.percent + '%';
+
+        let text = 'Начни свой адвент!';
+        if (p.opened >= TOTAL_DAYS) text = 'Ты сделал это! 🎉';
+        else if (p.opened >= 20) text = 'Почти у цели!';
+        else if (p.opened >= 10) text = 'Отличный прогресс!';
+        else if (p.opened >= 5) text = 'Хорошее начало!';
+        else if (p.opened >= 1) text = 'Первый шаг сделан!';
+        document.getElementById('completedText').textContent = text;
+      }
+
+      function renderCalendar() {
+        const grid = document.getElementById('calendarGrid');
+        grid.innerHTML = '';
+
+        TASKS.forEach(task => {
+          const day = task.day;
+          const opened = isDayOpened(day);
+          const unlocked = isDayUnlocked(day);
+          const today = isToday(day);
+
+          const cell = document.createElement('div');
+          cell.className = 'day-cell';
+          if (opened) cell.classList.add('done');
+          else if (!unlocked) cell.classList.add('locked');
+          else if (today) cell.classList.add('open');
+
+          // Day number
+          const num = document.createElement('span');
+          num.className = 'day-number';
+          num.textContent = day;
+          cell.appendChild(num);
+
+          // Icon
+          const icon = document.createElement('span');
+          icon.className = 'day-icon';
+          icon.textContent = opened ? '✓' : (unlocked ? task.icon : '🔒');
+          cell.appendChild(icon);
+
+          // Click
+          if (unlocked) {
+            cell.addEventListener('click', () => openDay(day));
+          }
+
+          grid.appendChild(cell);
+        });
+      }
+
+      function renderToday() {
+        const now = new Date();
+        const isDecember = (now.getFullYear() === 2026 && now.getMonth() === 11);
+        const todayDate = isDecember ? now.getDate() : (now > new Date(2026, 11, 30) ? 30 : 6);
+
+        let targetDay = null;
+        // Find today's task if within range
+        if (todayDate >= DECEMBER_START && todayDate <= DECEMBER_END && isDecember) {
+          targetDay = todayDate;
+        }
+
+        // Otherwise find next unopened day that's unlocked
+        if (!targetDay) {
+          const available = TASKS.filter(t => isDayUnlocked(t.day) && !isDayOpened(t.day));
+          if (available.length > 0) targetDay = available[0].day;
+        }
+
+        // If all opened, show last day
+        if (!targetDay) targetDay = DECEMBER_END;
+
+        const task = getDayTask(targetDay);
+        if (!task) {
+          document.getElementById('todayTitle').textContent = 'Адвент завершён!';
+          document.getElementById('todayDescription').textContent = 'Ты прошёл весь путь. Дом сияет!';
+          document.getElementById('todayBtn').textContent = 'Посмотреть календарь ↗';
+          document.getElementById('todayBtn').onclick = () => scrollToCalendar();
+          return;
+        }
+
+        document.getElementById('todayTitle').textContent = task.title;
+        document.getElementById('todayDescription').textContent = task.description;
+
+        const btn = document.getElementById('todayBtn');
+        if (isDayOpened(targetDay)) {
+          btn.textContent = 'Посмотреть задание ↗';
+        } else {
+          btn.textContent = 'Открыть подарок ↗';
+        }
+        btn.onclick = () => openDay(targetDay);
+      }
+
+      function renderStats() {
+        document.getElementById('openedCount').textContent = state.openedDays.size;
+
+        let totalDone = 0;
+        Object.values(state.completedTasks).forEach(arr => { totalDone += arr.length; });
+        document.getElementById('tasksCount').textContent = totalDone;
+
+        document.getElementById('streakCount').textContent = state.streak;
+        document.getElementById('achievementCount').textContent = state.achievements.size;
+      }
+
+      function renderAchievements() {
+        const container = document.getElementById('achievements');
+        container.innerHTML = '';
+
+        ACHIEVEMENTS.forEach(ach => {
+          const unlocked = state.achievements.has(ach.id);
+          const div = document.createElement('div');
+          div.className = 'achievement ' + (unlocked ? 'unlocked' : 'locked');
+          div.innerHTML = `
+            <div class="achievement-icon">${ach.icon}</div>
+            <div class="achievement-text">
+              <b>${ach.title}</b>
+              <small>${unlocked ? 'Получено!' : ach.desc}</small>
+            </div>
+          `;
+          container.appendChild(div);
+        });
+      }
+
+      // ========== MODAL: TASK ==========
+      function openDay(day) {
+        if (!isDayUnlocked(day)) {
+          showToast('Этот день ещё закрыт 🔒');
+          return;
+        }
+
+        const task = getDayTask(day);
+        if (!task) return;
+
+        // Mark as opened
+        if (!isDayOpened(day)) {
+          state.openedDays.add(day);
+
+          // Update streak
+          const todayStr = new Date().toDateString();
+          if (state.lastOpenedDate !== todayStr) {
+            const yesterday = new Date(Date.now() - 86400000).toDateString();
+            if (state.lastOpenedDate === yesterday) {
+              state.streak++;
+            } else {
+              state.streak = 1;
+            }
+            state.lastOpenedDate = todayStr;
+          }
+
+          checkAchievements();
+          saveState();
+          renderAll();
+        }
+
+        currentDay = day;
+
+        // Fill modal
+        document.getElementById('modalSymbol').textContent = task.icon;
+        document.getElementById('modalDate').textContent = 'DECEMBER ' + String(day).padStart(2, '0');
+        document.getElementById('modalTitle').textContent = task.title;
+        document.getElementById('modalDescription').textContent = task.description;
+
+        renderTaskList(day);
+        updateTaskProgress(day);
+
+        // Show modal
+        activeModal = 'task';
+        document.getElementById('taskModal').classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function renderTaskList(day) {
+        const task = getDayTask(day);
+        if (!task) return;
+
+        const container = document.getElementById('taskList');
+        container.innerHTML = '';
+
+        task.items.forEach((item, idx) => {
+          const done = isTaskDone(day, idx);
+          const div = document.createElement('div');
+          div.className = 'task-item' + (done ? ' done' : '');
+          div.innerHTML = `
+            <div class="task-check">${done ? '✓' : ''}</div>
+            <div class="task-text">${item}</div>
+          `;
+          div.addEventListener('click', () => toggleTask(day, idx));
+          container.appendChild(div);
+        });
+      }
+
+      function toggleTask(day, taskIndex) {
+        if (!state.completedTasks[day]) state.completedTasks[day] = [];
+
+        const arr = state.completedTasks[day];
+        const idx = arr.indexOf(taskIndex);
+
+        if (idx === -1) {
+          arr.push(taskIndex);
+          state.tasksDone++;
+        } else {
+          arr.splice(idx, 1);
+          state.tasksDone = Math.max(0, state.tasksDone - 1);
+        }
+
+        // Check if day fully completed
+        if (isDayFullyCompleted(day)) {
+          if (!state.completedTasks[day + '_completedFlag']) {
+            state.completedAllDays = (state.completedAllDays || 0) + 1;
+            state.completedTasks[day + '_completedFlag'] = true;
+          }
+        } else {
+          if (state.completedTasks[day + '_completedFlag']) {
+            delete state.completedTasks[day + '_completedFlag'];
+            state.completedAllDays = Math.max(0, (state.completedAllDays || 1) - 1);
+          }
+        }
+
+        checkAchievements();
+        saveState();
+        renderTaskList(day);
+        updateTaskProgress(day);
+        renderStats();
+        renderAchievements();
+        renderProgress();
+      }
+
+      function updateTaskProgress(day) {
+        const p = getDayProgress(day);
+        document.getElementById('taskProgress').textContent = p.done + ' / ' + p.total + ' выполнено';
+        document.getElementById('taskPercent').textContent = p.percent + '%';
+        document.getElementById('taskProgressBar').style.width = p.percent + '%';
+
+        const finishBtn = document.getElementById('finishBtn');
+        finishBtn.disabled = (p.done === 0);
+        if (p.done === p.total && p.total > 0) {
+          finishBtn.textContent = 'День завершён! ✓';
+        } else {
+          finishBtn.textContent = 'Завершить день ✓';
+        }
+      }
+
+      // ========== FINISH DAY ==========
+      function finishDay() {
+        if (!currentDay) return;
+
+        const p = getDayProgress(currentDay);
+        if (p.done === 0) {
+          showToast('Отметь хотя бы одно дело ✓');
+          return;
+        }
+
+        if (p.done === p.total) {
+          showToast('День завершён! Отличная работа! 🎉');
+          closeTaskModal();
+          renderAll();
+          return;
+        }
+
+        // Confirm finishing with incomplete tasks
+        if (!confirm('Не все дела выполнены. Всё равно завершить день?')) return;
+
+        // Mark day as opened (already done on open, but ensure)
+        state.openedDays.add(currentDay);
+        checkAchievements();
+        saveState();
+        showToast('День ' + currentDay + ' завершён! ✓');
+        closeTaskModal();
+        renderAll();
+      }
+
+      // ========== ACHIEVEMENTS ==========
+      function checkAchievements() {
+        let newAchievement = false;
+
+        ACHIEVEMENTS.forEach(ach => {
+          if (state.achievements.has(ach.id)) return;
+
+          const stats = {
+            openedDays: state.openedDays,
+            streak: state.streak,
+            tasksDone: state.tasksDone,
+            completedAllDays: state.completedAllDays || 0
+          };
+
+          if (ach.condition(stats)) {
+            state.achievements.add(ach.id);
+            newAchievement = true;
+            setTimeout(() => {
+              showToast('🏆 Достижение: ' + ach.title);
+            }, 400);
+          }
+        });
+
+        if (newAchievement) {
+          saveState();
+        }
+      }
+
+      // ========== MODAL CONTROLS ==========
+      function closeTaskModal() {
+        document.getElementById('taskModal').classList.remove('active');
+        document.body.style.overflow = '';
+        activeModal = null;
+        currentDay = null;
+      }
+
+      function openSettings() {
+        document.getElementById('reminderTime').value = state.settings.reminderTime || '19:00';
+        document.getElementById('notifyBtn').textContent = state.settings.notify ? 'Включено ✓' : 'Включить';
+        document.getElementById('settingsModal').classList.add('active');
+        document.body.style.overflow = 'hidden';
+        activeModal = 'settings';
+      }
+
+      function closeSettingsModal() {
+        document.getElementById('settingsModal').classList.remove('active');
+        document.body.style.overflow = '';
+        activeModal = null;
+      }
+
+      // ========== TOAST ==========
+      let toastTimeout = null;
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toast.classList.remove('show');
+        }, 2400);
+      }
+
+      // ========== NAVIGATION ==========
+      function scrollToCalendar() {
+        document.getElementById('calendar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      // ========== INIT EVENTS ==========
+      function init() {
+        renderAll();
+
+        // Settings button
+        document.getElementById('settingsBtn').addEventListener('click', openSettings);
+
+        // Close buttons
+        document.getElementById('closeModal').addEventListener('click', closeTaskModal);
+        document.getElementById('closeSettings').addEventListener('click', closeSettingsModal);
+
+        // Finish day
+        document.getElementById('finishBtn').addEventListener('click', finishDay);
+
+        // Close on backdrop click
+        document.getElementById('taskModal').addEventListener('click', (e) => {
+          if (e.target === e.currentTarget) closeTaskModal();
+        });
+        document.getElementById('settingsModal').addEventListener('click', (e) => {
+          if (e.target === e.currentTarget) closeSettingsModal();
+        });
+
+        // Escape key
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            if (activeModal === 'task') closeTaskModal();
+            else if (activeModal === 'settings') closeSettingsModal();
+          }
+        });
+
+        // Bottom nav
+        document.querySelectorAll('.nav-item').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = btn.dataset.target;
+            document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            if (target === 'calendar') scrollToCalendar();
+            else if (target === 'stats') document.getElementById('stats').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            else if (target === 'routine') document.getElementById('routine').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+
+        // Settings: notify button
+        document.getElementById('notifyBtn').addEventListener('click', () => {
+          if (!('Notification' in window)) {
+            showToast('Уведомления не поддерживаются');
+            return;
+          }
+          if (Notification.permission === 'granted') {
+            state.settings.notify = !state.settings.notify;
+            document.getElementById('notifyBtn').textContent = state.settings.notify ? 'Включено ✓' : 'Включить';
+            saveState();
+            showToast(state.settings.notify ? 'Уведомления включены' : 'Уведомления выключены');
+          } else {
+            Notification.requestPermission().then(perm => {
+              if (perm === 'granted') {
+                state.settings.notify = true;
+                document.getElementById('notifyBtn').textContent = 'Включено ✓';
+                saveState();
+                showToast('Уведомления разрешены');
+              }
+            });
+          }
+        });
+
+        // Settings: save
+        document.getElementById('saveSettings').addEventListener('click', () => {
+          state.settings.reminderTime = document.getElementById('reminderTime').value;
+          saveState();
+          showToast('Настройки сохранены ✓');
+          closeSettingsModal();
+        });
+
+        // Settings: export
+        document.getElementById('exportBtn').addEventListener('click', () => {
+          const data = {
+            openedDays: [...state.openedDays],
+            completedTasks: state.completedTasks,
+            streak: state.streak,
+            lastOpenedDate: state.lastOpenedDate,
+            tasksDone: state.tasksDone,
+            completedAllDays: state.completedAllDays,
+            achievements: [...state.achievements],
+            settings: state.settings,
+            exportedAt: new Date().toISOString()
+          };
+          const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'clean-advent-backup.json';
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('Резервная копия скачана');
+        });
+
+        // Settings: reset
+        document.getElementById('resetBtn').addEventListener('click', () => {
+          if (confirm('Сбросить весь прогресс? Это действие необратимо.')) {
+            localStorage.removeItem(STORAGE_KEY);
+            state = {
+              openedDays: new Set(),
+              completedTasks: {},
+              streak: 0,
+              lastOpenedDate: null,
+              tasksDone: 0,
+              completedAllDays: 0,
+              achievements: new Set(),
+              settings: { notify: false, reminderTime: '19:00' }
+            };
+            saveState();
+            renderAll();
+            closeSettingsModal();
+            showToast('Прогресс сброшен');
+          }
+        });
+
+        // Today button
+        // handled in renderToday
+
+        // Reminder (if notify enabled, check every minute)
+        setInterval(() => {
+          if (state.settings.notify && Notification.permission === 'granted') {
+            const now = new Date();
+            const [h, m] = (state.settings.reminderTime || '19:00').split(':').map(Number);
+            if (now.getHours() === h && now.getMinutes() === m) {
+              new Notification('Clean Advent', {
+                body: 'Пора заняться уборкой! Открой сегодняшнее задание.',
+                icon: '✳'
+              });
+            }
+          }
+        }, 60000);
+      }
+
+      // Start
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+
+    })();
+  </script>
 </body>
 </html>
