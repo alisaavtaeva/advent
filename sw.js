@@ -1,58 +1,81 @@
-const CACHE = "clean-advent-2026-v1";
+const CACHE_NAME = "clean-advent-v2";
 
-const FILES = [
+const FILES_TO_CACHE = [
   "./",
   "./index.html",
+  "./styles.css",
+  "./app.js",
   "./manifest.json"
 ];
 
+// Установка и кеширование
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE).then(cache => cache.addAll(FILES))
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(FILES_TO_CACHE))
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
+// Активация и очистка старого кеша
 self.addEventListener("activate", event => {
   event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys.filter(key => key !== CACHE)
+    caches.keys().then(keys => {
+      return Promise.all(
+        keys
+          .filter(key => key !== CACHE_NAME)
           .map(key => caches.delete(key))
-      )
-    )
+      );
+    }).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
+// Загрузка файлов
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
 
-  event.respondWith(
-    caches.match(event.request).then(cached => {
-      if (cached) return cached;
+  const url = new URL(event.request.url);
 
-      return fetch(event.request).then(response => {
-        if (response.ok && new URL(event.request.url).origin === self.location.origin) {
+  if (url.origin !== self.location.origin) return;
+
+  event.respondWith(
+    fetch(event.request)
+      .then(response => {
+        if (response && response.ok) {
           const copy = response.clone();
-          caches.open(CACHE).then(cache =>
-            cache.put(event.request, copy)
-          );
+
+          caches.open(CACHE_NAME).then(cache => {
+            cache.put(event.request, copy);
+          });
         }
+
         return response;
-      });
-    }).catch(() => caches.match("./index.html"))
+      })
+      .catch(() => {
+        return caches.match(event.request)
+          .then(cached => {
+            return cached || caches.match("./index.html");
+          });
+      })
   );
 });
 
+// Нажатие на уведомление
 self.addEventListener("notificationclick", event => {
   event.notification.close();
 
   event.waitUntil(
-    clients.matchAll({ type: "window", includeUncontrolled: true })
-      .then(list => {
-        if (list.length) return list[0].focus();
-        return clients.openWindow("./index.html");
-      })
+    self.clients.matchAll({
+      type: "window",
+      includeUncontrolled: true
+    }).then(windows => {
+      for (const client of windows) {
+        if ("focus" in client) {
+          return client.focus();
+        }
+      }
+
+      return self.clients.openWindow("./index.html");
+    })
   );
 });
