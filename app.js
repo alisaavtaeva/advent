@@ -1,10 +1,11 @@
+"use strict";
+
 const YEAR = 2026;
 const START = 6;
 const END = 30;
 
 const $ = id => document.getElementById(id);
-
-const storageKey = "clean-advent-2026";
+const STORAGE_KEY = "clean-advent-2026-v2";
 
 const defaultData = {
   opened: [],
@@ -18,32 +19,17 @@ const defaultData = {
 
 let data = loadData();
 let activeDay = null;
+let toastTimer = null;
 
-function loadData() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey));
-    return { ...defaultData, ...(saved || {}) };
-  } catch {
-    return structuredClone(defaultData);
-  }
-}
-
-function saveData() {
-  localStorage.setItem(storageKey, JSON.stringify(data));
-}
-
-// ОСНОВНЫЕ ЗАДАНИЯ
-
-const mainTasks = {
+const plans = {
   6: {
     title: "Начинаем новогоднюю перезагрузку",
-    description: "Сегодня освобождаем пространство и задаём настроение всему адвенту.",
+    description: "Освобождаем пространство и задаём настроение всему адвенту.",
     icon: "✨",
     tasks: [
       "Убрать все разбросанные вещи",
       "Освободить поверхности",
-      "Собрать мусор",
-      "Поменять постельное бельё"
+      "Собрать мусор"
     ]
   },
   7: {
@@ -59,10 +45,10 @@ const mainTasks = {
   },
   8: {
     title: "Кухонные шкафчики",
-    description: "Убираем всё лишнее и приводим в порядок хранение.",
+    description: "Убираем лишнее и приводим в порядок хранение.",
     icon: "🍽️",
     tasks: [
-      "Разобрать кухонные шкафчики",
+      "Разобрать шкафчики на кухне",
       "Убрать крошки и загрязнения",
       "Протереть полки",
       "Разложить продукты и посуду"
@@ -80,14 +66,13 @@ const mainTasks = {
     ]
   },
   10: {
-    title: "Душевая и сантехника",
+    title: "Душевая",
     description: "Избавляемся от налёта и разводов.",
     icon: "🚿",
     tasks: [
       "Вымыть душевую",
       "Очистить стеклянные поверхности",
-      "Вымыть смесители",
-      "Поменять постельное бельё"
+      "Вымыть смесители"
     ]
   },
   11: {
@@ -123,14 +108,13 @@ const mainTasks = {
     ]
   },
   14: {
-    title: "Туалет и ванная",
+    title: "Туалет",
     description: "Доводим санузел до чистоты.",
     icon: "🧼",
     tasks: [
       "Вымыть туалет",
       "Обработать внешние поверхности",
-      "Протереть пол",
-      "Поменять постельное бельё"
+      "Протереть пол"
     ]
   },
   15: {
@@ -138,7 +122,7 @@ const mainTasks = {
     description: "Разбираем всё, что хранится в ванной.",
     icon: "🧴",
     tasks: [
-      "Перебрать шкафчики ванной",
+      "Разобрать шкафчики в ванной",
       "Протереть полки внутри",
       "Выкинуть ненужное",
       "Разложить всё по местам"
@@ -160,36 +144,14 @@ const mainTasks = {
     description: "Начинаем ревизию одежды.",
     icon: "👗",
     tasks: [
-      "Разобрать первую часть шкафа",
+      "Разобрать шкаф и вещи",
       "Отделить вещи для стирки",
       "Убрать ненужную одежду",
       "Аккуратно разложить вещи"
     ]
   },
   18: {
-    title: "Спальня и постельное",
-    description: "Делаем спальню особенно уютной.",
-    icon: "🛏️",
-    tasks: [
-      "Поменять постельное бельё",
-      "Разобрать вещи около кровати",
-      "Протереть мебель",
-      "Привести в порядок комод"
-    ]
-  },
-  19: {
-    title: "Вторая часть шкафа",
-    description: "Заканчиваем разбор одежды.",
-    icon: "🧥",
-    tasks: [
-      "Перебрать оставшуюся одежду",
-      "Разобрать ящики",
-      "Сложить вещи",
-      "Освободить место для хранения"
-    ]
-  },
-  20: {
-    title: "Пылесосим всю квартиру",
+    title: "Пылесосим квартиру",
     description: "Проходим каждый угол.",
     icon: "🧹",
     tasks: [
@@ -199,7 +161,7 @@ const mainTasks = {
       "Пропылесосить остальные зоны"
     ]
   },
-  21: {
+  19: {
     title: "День больших полов",
     description: "Сегодня чистота начинается снизу.",
     icon: "✨",
@@ -210,20 +172,42 @@ const mainTasks = {
       "Вымыть пол в ванной и туалете"
     ]
   },
+  20: {
+    title: "Порядок в мелочах",
+    description: "Убираем то, что обычно откладывается.",
+    icon: "🪄",
+    tasks: [
+      "Убрать оставшиеся вещи",
+      "Протереть зеркала",
+      "Протереть дверные ручки",
+      "Убрать лишнее с поверхностей"
+    ]
+  },
+  21: {
+    title: "Вторая проверка квартиры",
+    description: "Освежаем основные зоны.",
+    icon: "🤍",
+    tasks: [
+      "Пропылесосить основные зоны",
+      "Протереть мебель",
+      "Проверить прихожую",
+      "Убрать видимый беспорядок"
+    ]
+  },
   22: {
     title: "Финальная кухня",
     description: "Проверяем все кухонные поверхности.",
     icon: "🍋",
     tasks: [
-      "Повторно проверить холодильник",
+      "Проверить холодильник",
       "Протереть кухонные фасады",
       "Почистить микроволновку",
-      "Поменять постельное бельё"
+      "Проверить кухонные шкафчики"
     ]
   },
   23: {
     title: "Мелочи и порядок",
-    description: "Убираем то, что обычно откладывается.",
+    description: "Делаем квартиру ещё уютнее.",
     icon: "🪄",
     tasks: [
       "Разобрать оставшиеся вещи",
@@ -258,7 +242,6 @@ const mainTasks = {
     description: "Освежаем самые важные зоны.",
     icon: "🤍",
     tasks: [
-      "Поменять постельное бельё",
       "Освежить душевую",
       "Вымыть раковины",
       "Протереть зеркало"
@@ -302,7 +285,6 @@ const mainTasks = {
     description: "Последнее окошко. Сегодня наслаждаемся результатом.",
     icon: "🎁",
     tasks: [
-      "Поменять постельное бельё",
       "Вымыть зеркала",
       "Вынести мусор",
       "Убрать последние вещи",
@@ -311,11 +293,62 @@ const mainTasks = {
   }
 };
 
-// ПОВТОРЯЮЩИЕСЯ ЗАДАНИЯ
+// ------------------------------
+// СОХРАНЕНИЕ
+// ------------------------------
 
-function getDailyTasks(day) {
-  const tasks = [];
+function loadData() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    return {
+      ...defaultData,
+      ...(saved || {}),
+      checks: saved?.checks || {},
+      unlockLog: saved?.unlockLog || {},
+      opened: saved?.opened || [],
+      completed: saved?.completed || [],
+      notifiedDates: saved?.notifiedDates || []
+    };
+  } catch (error) {
+    return JSON.parse(JSON.stringify(defaultData));
+  }
+}
+
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (error) {
+    showToast("Не удалось сохранить данные браузера");
+  }
+}
+
+// ------------------------------
+// ДАТЫ И ПОВТОРЯЮЩИЕСЯ ДЕЛА
+// ------------------------------
+
+function todayNumber() {
+  const now = new Date();
+
+  if (now.getFullYear() !== YEAR || now.getMonth() !== 11) {
+    if (
+      now.getFullYear() > YEAR ||
+      (now.getFullYear() === YEAR && now.getMonth() > 11)
+    ) return 31;
+
+    return 5;
+  }
+
+  return now.getDate();
+}
+
+function dateKey() {
+  const now = new Date();
+  return `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+}
+
+function getRoutineTasks(day) {
   const offset = day - START;
+  const tasks = [];
 
   if (offset % 4 === 0) {
     tasks.push("🛏️ Поменять постельное бельё");
@@ -337,85 +370,80 @@ function getDailyTasks(day) {
 }
 
 function getTasks(day) {
-  const base = mainTasks[day];
-  return [...base.tasks, ...getDailyTasks(day)
-    .filter(task => !base.tasks.includes(task))];
+  const plan = plans[day];
+  if (!plan) return [];
+
+  const result = [...plan.tasks];
+  const routine = getRoutineTasks(day);
+
+  routine.forEach(task => {
+    if (!result.includes(task)) result.push(task);
+  });
+
+  return result;
 }
 
-// ДАТА И ОГРАНИЧЕНИЕ ОТКРЫТИЯ
-
-function todayNumber() {
-  const now = new Date();
-
-  if (now.getFullYear() !== YEAR
-|| now.getMonth() !== 11) {
-    return now.getFullYear() > YEAR ||
-      (now.getFullYear() === YEAR && now.getMonth() > 11)
-      ? 31 : 5;
-  }
-
-  return now.getDate();
-}
-
-function dateKey() {
-  const now = new Date();
-  return `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
-}
+// ------------------------------
+// ОТКРЫТИЕ ЯЧЕЕК
+// ------------------------------
 
 function canOpen(day) {
+  if (day < START || day > END) return false;
   if (day > todayNumber()) return false;
   if (data.opened.includes(day)) return false;
 
-  // Одна новая ячейка в сутки
   return !data.unlockLog[dateKey()];
 }
 
 function renderCalendar() {
-  const calendar = $("calendar");
-  calendar.innerHTML = "";
+  const grid = $("calendarGrid");
+  grid.innerHTML = "";
 
   for (let day = START; day <= END; day++) {
     const opened = data.opened.includes(day);
     const completed = data.completed.includes(day);
     const today = day === todayNumber();
+    const available = day <= todayNumber();
 
-    const available = !opened && day <= todayNumber();
-    const locked = !opened && !available;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "day";
 
-    const cell = document.createElement("button");
-    cell.className = "day";
+    if (opened) button.classList.add("opened");
+    if (completed) button.classList.add("completed");
+    if (!available && !opened) button.classList.add("locked");
+    if (today) button.classList.add("today");
 
-    if (opened) cell.classList.add("opened");
-    if (completed) cell.classList.add("completed");
-    if (locked) cell.classList.add("locked");
-    if (today) cell.classList.add("today");
+    const symbol = completed
+      ? "✓"
+      : opened
+        ? "✦"
+        : available
+          ? "🎁"
+          : "🔒";
 
-    cell.disabled = !opened && !canOpen(day);
-
-    const symbol = completed ? "✓" : opened ? "✦" : locked ? "🔒" : "🎁";
-
-    cell.innerHTML = `
+    button.innerHTML = `
       <span class="day-number">${day}</span>
       <span class="day-symbol">${symbol}</span>
     `;
 
-    cell.addEventListener("click", () => {
+    button.disabled = !opened && !canOpen(day);
+
+    button.addEventListener("click", () => {
       if (opened) {
         openTask(day);
       } else if (canOpen(day)) {
         unlockTask(day);
+      } else if (day > todayNumber()) {
+        showToast("Это окошко ещё закрыто ❄️");
       } else {
-        showToast(day > todayNumber()
-          ? "Это окошко ещё закрыто ❄️"
-          : "Сегодня ты уже открыла подарок 🎁");
+        showToast("Сегодня уже открыт один новый подарок 🎁");
       }
     });
 
-    calendar.appendChild(cell);
+    grid.appendChild(button);
   }
 }
-
-// ОТКРЫТИЕ ЯЧЕЙКИ
 
 function unlockTask(day) {
   if (!canOpen(day)) return;
@@ -431,78 +459,103 @@ function unlockTask(day) {
 }
 
 function openTask(day) {
+  const plan = plans[day];
+  if (!plan) return;
+
   activeDay = day;
 
-  const task = mainTasks[day];
+  $("modalDate").textContent =
+    `DECEMBER ${String(day).padStart(2, "0")}`;
+
+  $("modalTitle").textContent = plan.title;
+  $("modalDescription").textContent = plan.description;
+  $("modalSymbol").textContent = plan.icon;
+
+  renderTaskList(day);
+  updateTaskProgress(day);
+
+  $("taskModal").classList.add("show");
+  document.body.classList.add("modal-open");
+}
+
+function renderTaskList(day) {
+  const list = $("taskList");
   const tasks = getTasks(day);
   const checks = data.checks[day] || [];
 
-  $("modalDate").textContent = `DECEMBER ${String(day).padStart(2, "0")}`;
-  $("modalTitle").textContent = task.title;
-  $("modalDescription").textContent = task.description;
-  $("modalSymbol").textContent = task.icon;
-
-  const list = $("taskList");
   list.innerHTML = "";
 
-  tasks.forEach((text, index) => {
+  tasks.forEach((task, index) => {
     const label = document.createElement("label");
-    label.className = "task-check" + (checks.includes(index) ? " done" : "");
+    label.className = "task-check";
 
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
     checkbox.checked = checks.includes(index);
 
+    const text = document.createElement("span");
+    text.textContent = task;
+
+    if (checkbox.checked) label.classList.add("done");
+
     checkbox.addEventListener("change", () => {
       const current = new Set(data.checks[day] || []);
 
-      if (checkbox.checked) current.add(index);
-      else current.delete(index);
+      if (checkbox.checked) {
+        current.add(index);
+      } else {
+        current.delete(index);
+      }
 
-      data.checks[day] = [...current];
+      data.checks[day] = [...current].sort((a, b) => a - b);
 
       saveData();
+      label.classList.toggle("done", checkbox.checked);
       updateTaskProgress(day);
+      updateStats();
     });
 
-    const span = document.createElement("span");
-    span.textContent = text;
-
-    label.append(checkbox, span);
+    label.append(checkbox, text);
     list.appendChild(label);
   });
-
-  updateTaskProgress(day);
-  $("taskModal").classList.add("show");
 }
 
 function updateTaskProgress(day) {
   const total = getTasks(day).length;
   const checks = data.checks[day] || [];
   const count = checks.length;
-  const percent = Math.round(count / total * 100);
+  const percent = total ? Math.round((count / total) * 100) : 0;
 
   $("taskProgress").textContent = `${count} / ${total} выполнено`;
   $("taskPercent").textContent = `${percent}%`;
   $("taskProgressBar").style.width = `${percent}%`;
 
-  $("finishBtn").textContent =
-    count === total ? "Завершить день ✓" : "Завершить день ✓";
+  const finish = $("finishBtn");
+  finish.disabled = count !== total;
+  finish.classList.toggle("disabled", count !== total);
 
-  $("finishBtn").disabled = count !== total;
-  $("finishBtn").style.opacity = count === total ? "1" : ".45";
-
-  const labels = $("taskList").querySelectorAll(".task-check");
-  labels.forEach((label, index) => {
-    label.classList.toggle("done", checks.includes(index));
-  });
+  if (data.completed.includes(day)) {
+    finish.textContent = "День уже завершён ✓";
+    finish.disabled = true;
+  } else {
+    finish.textContent = count === total
+      ? "Завершить день ✓"
+      : "Выполни все задания";
+  }
 }
 
+// ------------------------------
 // ЗАВЕРШЕНИЕ ДНЯ
+// ------------------------------
 
 $("finishBtn").addEventListener("click", () => {
   if (activeDay === null) return;
-if (data.checks[activeDay]?.length !== getTasks(activeDay).length) {
+
+  const total = getTasks(activeDay).length;
+  const checked = (data.checks[activeDay] || []).length;
+
+  if (checked !== total) {
+    showToast("Сначала выполни все задания 🤍");
     return;
   }
 
@@ -511,116 +564,183 @@ if (data.checks[activeDay]?.length !== getTasks(activeDay).length) {
   }
 
   saveData();
-  $("taskModal").classList.remove("show");
+  closeTaskModal();
   showToast("День завершён! Ты молодец 🤍");
   updateApp();
 });
 
+// ------------------------------
 // СТАТИСТИКА
+// ------------------------------
 
 function updateStats() {
   const opened = data.opened.length;
   const completed = data.completed.length;
 
-  const allTasks = data.completed.reduce(
-    (sum, day) => sum + getTasks(day).length, 0
-  );
+  let totalChecked = 0;
 
-  const percent = Math.round(completed / 25 * 100);
+  Object.values(data.checks).forEach(items => {
+    totalChecked += items.length;
+  });
+
+  const percent = Math.round((completed / 25) * 100);
 
   $("progressPercent").textContent = `${percent}%`;
   $("progressCount").textContent = `${completed} / 25`;
   $("progressBar").style.width = `${percent}%`;
+
   $("completedText").textContent = completed === 25
     ? "Адвент завершён! ✨"
     : "Продолжай маленькими шагами";
 
   $("openedCount").textContent = opened;
-  $("tasksCount").textContent = allTasks;
+  $("tasksCount").textContent = totalChecked;
   $("streakCount").textContent = calculateStreak();
-  $("achievementCount").textContent = getAchievements().filter(a => a.earned).length;
+  $("achievementCount").textContent =
+    getAchievements().filter(item => item.earned).length;
 }
 
 function calculateStreak() {
+  let day = Math.min(todayNumber(), END);
   let streak = 0;
-  let day = todayNumber();
 
   while (day >= START && data.completed.includes(day)) {
     streak++;
     day--;
   }
 
-  if (day === todayNumber()) return 0;
   return streak;
 }
 
+// ------------------------------
 // ДОСТИЖЕНИЯ
+// ------------------------------
 
 function getAchievements() {
   const count = data.completed.length;
 
   return [
-    { icon: "🌱", title: "Первый шаг", desc: "Завершить первый день", earned: count >= 1 },
-    { icon: "✨", title: "Первые пять", desc: "Завершить 5 дней", earned: count >= 5 },
-    { icon: "🔥", title: "Серьёзный настрой", desc: "Завершить 10 дней", earned: count >= 10 },
-    { icon: "👑", title: "Королева порядка", desc: "Завершить 20 дней", earned: count >= 20 },
-    { icon: "🎄", title: "Новогоднее чудо", desc: "Завершить весь адвент", earned: count >= 25 }
+    {
+      icon: "🌱",
+      title: "Первый шаг",
+      desc: "Завершить первый день",
+      earned: count >= 1
+    },
+    {
+      icon: "✨",
+      title: "Первые пять",
+      desc: "Завершить 5 дней",
+      earned: count >= 5
+    },
+    {
+      icon: "🔥",
+      title: "Серьёзный настрой",
+      desc: "Завершить 10 дней",
+      earned: count >= 10
+    },
+    {
+      icon: "👑",
+      title: "Королева порядка",
+      desc: "Завершить 20 дней",
+      earned: count >= 20
+    },
+    {
+      icon: "🎄",
+      title: "Новогоднее чудо",
+      desc: "Завершить весь адвент",
+      earned: count >= 25
+    }
   ];
 }
 
 function renderAchievements() {
-  $("achievements").innerHTML = "";
+  const container = $("achievements");
+  container.innerHTML = "";
 
   getAchievements().forEach(item => {
-    const el = document.createElement("div");
-    el.className = "achievement-item" + (item.earned ? " earned" : "");
+    const element = document.createElement("div");
+    element.className = "achievement-item";
+
+    if (item.earned) element.classList.add("earned");
 
     const icon = document.createElement("span");
     icon.textContent = item.icon;
 
     const content = document.createElement("div");
+
     const title = document.createElement("b");
-    const desc = document.createElement("small");
-
     title.textContent = item.title;
-    desc.textContent = item.desc;
 
-    content.append(title, desc);
-    el.append(icon, content);
+    const description = document.createElement("small");
+    description.textContent = item.desc;
 
-    $("achievements").appendChild(el);
+    const status = document.createElement("span");
+    status.className = "achievement-status";
+    status.textContent = item.earned ? "Получено ✓" : "Пока закрыто";
+
+    content.append(title, description, status);
+    element.append(icon, content);
+
+    container.appendChild(element);
   });
 }
 
+// ------------------------------
 // КАРТОЧКА СЕГОДНЯ
+// ------------------------------
 
 function updateTodayCard() {
   const day = todayNumber();
 
-  if (day < START || day > END) {
+  if (day < START) {
+    $("todayTitle").textContent = "Адвент скоро начнётся";
+    $("todayDescription").textContent = "Первое окошко откроется 6 декабря.";
+    $("todayBtn").disabled = true;
+    return;
+  }
+
+  if (day > END) {
     $("todayTitle").textContent = "Адвент завершён";
     $("todayDescription").textContent = "Спасибо за этот декабрь!";
     $("todayBtn").style.display = "none";
     return;
   }
 
-  const task = mainTasks[day];
-  $("todayTitle").textContent = task.title;
-  $("todayDescription").textContent = task.description;
+  const plan = plans[day];
 
-  $("todayBtn").textContent = data.opened.includes(day)
-    ? "Продолжить задание ↗"
-    : canOpen(day) ? "Открыть подарок ↗" : "Подарок ждёт завтра";
+  $("todayTitle").textContent = plan.title;
+  $("todayDescription").textContent = plan.description;
+  $("todayBtn").style.display = "inline-flex";
 
-  $("todayBtn").disabled = !data.opened.includes(day) && !canOpen(day);
-  $("todayBtn").style.opacity = $("todayBtn").disabled ? ".5" : "1";
-
-  $("todayBtn").onclick = () => {
-    if (data.opened.includes(day)) openTask(day);
-    else if (canOpen(day)) unlockTask(day);
-    else showToast("Сегодня уже открыт один подарок 🎁");
-  };
+  if (data.opened.includes(day)) {
+    $("todayBtn").textContent = "Продолжить задание ↗";
+    $("todayBtn").disabled = false;
+  } else if (canOpen(day)) {
+    $("todayBtn").textContent = "Открыть подарок ↗";
+    $("todayBtn").disabled = false;
+  } else {
+    $("todayBtn").textContent = "Подарок ждёт";
+    $("todayBtn").disabled = true;
+  }
 }
+
+$("todayBtn").addEventListener("click", () => {
+  const day = todayNumber();
+
+  if (day < START || day > END) return;
+
+  if (data.opened.includes(day)) {
+    openTask(day);
+  } else if (canOpen(day)) {
+    unlockTask(day);
+  } else {
+    showToast("Сегодня уже открыт один новый подарок 🎁");
+  }
+});
+
+// ------------------------------
+// ОБНОВЛЕНИЕ ПРИЛОЖЕНИЯ
+// ------------------------------
 
 function updateApp() {
   renderCalendar();
@@ -629,47 +749,79 @@ function updateApp() {
   updateTodayCard();
 }
 
-// УВЕДОМЛЕНИЯ
+// ------------------------------
+// МОДАЛЬНЫЕ ОКНА
+// ------------------------------
+
+function closeTaskModal() {
+  $("taskModal").classList.remove("show");
+  document.body.classList.remove("modal-open");
+  activeDay = null;
+}
+
+function closeSettingsModal() {
+  $("settingsModal").classList.remove("show");
+  document.body.classList.remove("modal-open");
+}
+
+$("closeModal").addEventListener("click", closeTaskModal);
+$("closeSettings").addEventListener("click", closeSettingsModal);
+
+$("taskModal").addEventListener("click", event => {
+  if (event.target === $("taskModal")) closeTaskModal();
+});
+
+$("settingsModal").addEventListener("click", event => {
+  if (event.target === $("settingsModal")) closeSettingsModal();
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    closeTaskModal();
+    closeSettingsModal();
+  }
+});
+
+// ------------------------------
+// НАСТРОЙКИ
+// ------------------------------
+
+$("settingsBtn").addEventListener("click", () => {
+  $("reminderTime").value = data.reminderTime || "19:00";
+  $("settingsModal").classList.add("show");
+  document.body.classList.add("modal-open");
+
+  $("notifyBtn").textContent = data.notifications
+    ? "Включено ✓"
+    : "Включить";
+});
 
 async function enableNotifications() {
   if (!("Notification" in window)) {
-    showToast("Браузер не поддерживает уведомления");
+    showToast("Этот браузер не поддерживает уведомления");
     return;
   }
 
-  const permission = await Notification.requestPermission();
-
-  if (permission === "granted") {
-    data.notifications = true;
-    saveData();
-    $("notifyBtn").textContent = "Включено ✓";
-    showToast("Уведомления разрешены 🔔");
-  } else {
-    showToast("Разреши уведомления в настройках браузера");
+  if (!window.isSecureContext) {
+    showToast("Уведомления доступны через HTTPS");
+    return;
   }
-}
 
-functioncheckReminder() {
-  if (!data.notifications || Notification.permission !== "granted") return;
+  try {
+    const permission = await Notification.requestPermission();
 
-  const now = new Date();
-  const currentTime = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
-  const key = dateKey();
-
-  if (currentTime === data.reminderTime && !data.notifiedDates.includes(key)) {
-    const day = todayNumber();
-
-    if (day >= START && day <= END) {
-      const notification = new Notification("Clean Advent ✨", {
-        body: "Твоё новогоднее задание ждёт. Пора навести немного порядка!",
-        icon: "./icon.png"
-      });
-
-      notification.onclick = () => window.focus();
+    if (permission === "granted") {
+      data.notifications = true;
+      saveData();
+      $("notifyBtn").textContent = "Включено ✓";
+      showToast("Уведомления разрешены 🔔");
+    } else {
+      data.notifications = false;
+      saveData();
+      showToast("Разреши уведомления в браузере");
     }
-
-    data.notifiedDates.push(key);
-    saveData();
+  } catch (error) {
+    showToast("Не удалось включить уведомления");
   }
 }
 
@@ -678,81 +830,143 @@ $("notifyBtn").addEventListener("click", enableNotifications);
 $("saveSettings").addEventListener("click", () => {
   data.reminderTime = $("reminderTime").value || "19:00";
   saveData();
-  $("settingsModal").classList.remove("show");
+
+  closeSettingsModal();
   showToast("Настройки сохранены ✓");
 });
 
-// ОКНА
+// ------------------------------
+// НАПОМИНАНИЯ
+// ------------------------------
 
-$("settingsBtn").onclick = () => {
-  $("reminderTime").value = data.reminderTime;
-  $("settingsModal").classList.add("show");
-};
+function checkReminder() {
+  if (!data.notifications) return;
+  if (!("Notification" in window)) return;
+  if (Notification.permission !== "granted") return;
 
-$("closeSettings").onclick = () => $("settingsModal").classList.remove("show");
-$("closeModal").onclick = () => $("taskModal").classList.remove("show");
+  const now = new Date();
 
-$("taskModal").addEventListener("click", e => {
-  if (e.target === $("taskModal")) $("taskModal").classList.remove("show");
-});
+  const currentTime =
+    `${String(now.getHours()).padStart(2, "0")}:` +
+    `${String(now.getMinutes()).padStart(2, "0")}`;
 
-$("settingsModal").addEventListener("click", e => {
-  if (e.target === $("settingsModal")) $("settingsModal").classList.remove("show");
-});
+  const key = dateKey();
 
-// НАВИГАЦИЯ
+  if (
+    currentTime !== data.reminderTime ||
+    data.notifiedDates.includes(key)
+  ) {
+    return;
+  }
 
-document.querySelectorAll(".nav-item").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
-    button.classList.add("active");
+  const day = todayNumber();
 
-    const target = button.dataset.target;
-    const ids = {
-      calendar: "calendar",
-      stats: "openedCount",
-      routine: "routine"
-    };
+  if (day >= START && day <= END) {
+    new Notification("Clean Advent ✨", {
+      body: "Твоё новогоднее задание ждёт. Пора навести немного порядка!"
+    });
+  }
 
-    $(ids[target]).scrollIntoView({ behavior: "smooth", block: "center" });
-  });
-});
-
-// УВЕДОМЛЕНИЕ НА ЭКРАНЕ
-
-function showToast(message) {
-  const toast = $("toast");
-  toast.textContent = message;
-  toast.classList.add("show");
-
-  setTimeout(() => toast.classList.remove("show"), 2600);
+  data.notifiedDates.push(key);
+  saveData();
 }
 
-// СБРОС
+setInterval(checkReminder, 15000);
+
+// ------------------------------
+// ЭКСПОРТ И СБРОС
+// ------------------------------
+
+$("exportBtn").addEventListener("click", () => {
+  const file = new Blob(
+    [JSON.stringify(data, null, 2)],
+    { type: "application/json" }
+  );
+
+  const url = URL.createObjectURL(file);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "clean-advent-backup.json";
+  link.click();
+
+  URL.revokeObjectURL(url);
+  showToast("Резервная копия скачана ✓");
+});
 
 $("resetBtn").addEventListener("click", () => {
-  if (!confirm("Точно сбросить весь прогресс адвента?")) return;
+  const confirmed = confirm(
+    "Точно сбросить весь прогресс? Это действие нельзя отменить."
+  );
 
-  localStorage.removeItem(storageKey);
-  data = loadData();
+  if (!confirmed) return;
 
-  $("settingsModal").classList.remove("show");
+  data = JSON.parse(JSON.stringify(defaultData));
+  saveData();
+
+  closeSettingsModal();
   updateApp();
   showToast("Прогресс сброшен");
 });
 
-// СТАРТ
+// ------------------------------
+// НИЖНЯЯ НАВИГАЦИЯ
+// ------------------------------
 
-if ("serviceWorker" in navigator && location.protocol !== "file:") {
-  navigator.serviceWorker.register("./sw.js").catch(console.error);
+document.querySelectorAll(".nav-item").forEach(button => {
+  button.addEventListener("click", () => {
+    const target = button.dataset.target;
+    const section = $(target);
+
+    if (!section) return;
+
+    document.querySelectorAll(".nav-item").forEach(item => {
+      item.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    section.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  });
+});
+
+// ------------------------------
+// УВЕДОМЛЕНИЯ НА ЭКРАНЕ
+// ------------------------------
+
+function showToast(message) {
+  const toast = $("toast");
+
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  clearTimeout(toastTimer);
+
+  toastTimer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 2600);
 }
 
-if (data.notifications && "Notification" in window &&
-    Notification.permission === "granted") {
-  $("notifyBtn").textContent = "Включено ✓";
+// ------------------------------
+// SERVICE WORKER
+// ------------------------------
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error => {
+        console.error("Service Worker error:", error);
+      });
+  });
 }
 
-$("reminderTime").value = data.reminderTime;
+// ------------------------------
+// ЗАПУСК
+// ------------------------------
 
+$("reminderTime").value = data.reminderTime || "19:00";
 updateApp();
-setInterval(checkReminder, 30000);
+checkReminder();
