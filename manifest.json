@@ -1,0 +1,10 @@
+{
+  "name": "Clean Advent",
+  "short_name": "Clean Advent",
+  "description": "Мой новогодний адвент уборки",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#191a22",
+  "theme_color": "#191a22",
+  "orientation": "portrait"
+}

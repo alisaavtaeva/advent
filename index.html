@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#191a22">
+  <title>Clean Advent</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">✳</div>
+      <div>
+        <div class="brand-name">CLEAN ADVENT</div>
+        <div class="brand-sub">YOUR DECEMBER PROJECT</div>
+      </div>
+    </div>
+    <button class="icon-btn" id="settingsBtn" aria-label="Настройки">⚙</button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-tag">✦ DECEMBER 2026</div>
+      <h1>Порядок начинается<br>с маленьких шагов.</h1>
+      <p>25 дней заботы о доме и немного новогоднего волшебства.</p>
+
+      <div class="progress-card">
+        <div class="progress-heading">
+          <div>
+            <span class="muted">ОБЩИЙ ПРОГРЕСС</span>
+            <h2 id="progressPercent">0%</h2>
+          </div>
+          <div class="progress-count" id="progressCount">0 / 25</div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressBar"></div>
+        </div>
+        <div class="progress-bottom">
+          <span id="completedText">Начни свой адвент!</span>
+          <span>30 декабря ✦</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-heading">
+        <div>
+          <span class="muted">YOUR CALENDAR</span>
+          <h2>Адвент-календарь</h2>
+        </div>
+        <span class="calendar-label">06 — 30 DEC</span>
+      </div>
+
+      <div class="calendar" id="calendar"></div>
+
+      <div class="legend">
+        <span><i class="dot dot-done"></i> Выполнено</span>
+        <span><i class="dot dot-open"></i> Открыто</span>
+        <span><i class="dot dot-locked"></i> Закрыто</span>
+      </div>
+    </section>
+
+    <section class="today-card" id="todayCard">
+      <div class="today-top">
+        <span class="muted">TODAY'S MISSION</span>
+        <span class="today-icon">✧</span>
+      </div>
+      <h2 id="todayTitle">Твоё задание ждёт</h2>
+      <p id="todayDescription">Открой сегодняшнее окошко адвента.</p>
+      <button class="primary-btn" id="todayBtn">Открыть подарок ↗</button>
+    </section>
+
+    <section class="section">
+      <div class="section-heading">
+        <div>
+          <span class="muted">YOUR ACTIVITY</span>
+          <h2>Моя статистика</h2>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-icon">🎁</span>
+          <strong id="openedCount">0</strong>
+          <span>Открыто ячеек</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">✓</span>
+          <strong id="tasksCount">0</strong>
+          <span>Дел выполнено</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">🔥</span>
+          <strong id="streakCount">0</strong>
+          <span>Дней подряд</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">✦</span>
+          <strong id="achievementCount">0</strong>
+          <span>Достижений</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-heading">
+        <div>
+          <span class="muted">DAILY ROUTINE</span>
+          <h2>Регулярные дела</h2>
+        </div>
+      </div>
+      <div class="routine-list">
+        <div class="routine-item"><span>🛏️</span><div><b>Постельное бельё</b><small>Каждые 4 дня</small></div></div>
+        <div class="routine-item"><span>🧺</span><div><b>Стирка</b
+><small>Каждые 3 дня</small></div></div>
+        <div class="routine-item"><span>👕</span><div><b>Развесить вещи</b><small>На следующий день после стирки</small></div></div>
+        <div class="routine-item"><span>🗑️</span><div><b>Выкинуть мусор</b><small>Каждые 2 дня</small></div></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-heading">
+        <div>
+          <span class="muted">REWARDS</span>
+          <h2>Мои достижения</h2>
+        </div>
+      </div>
+      <div class="achievement-list" id="achievements"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-target="calendar"><span>▦</span>Календарь</button>
+    <button class="nav-item" data-target="stats"><span>◷</span>Статистика</button>
+    <button class="nav-item" data-target="routine"><span>✧</span>Рутина</button>
+  </nav>
+
+</div>
+
+<!-- ОКНО ЗАДАНИЯ -->
+<div class="modal" id="taskModal">
+  <div class="modal-content">
+    <button class="modal-close" id="closeModal">✕</button>
+    <div class="modal-symbol">🎁</div>
+    <span class="muted" id="modalDate">DECEMBER 06</span>
+    <h2 id="modalTitle">Название задания</h2>
+    <p id="modalDescription"></p>
+    <div class="task-list" id="taskList"></div>
+    <div class="task-footer">
+      <span id="taskProgress">0 / 0 выполнено</span>
+      <span class="task-percent" id="taskPercent">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="taskProgressBar"></div>
+    </div>
+    <button class="primary-btn full-btn" id="finishBtn">Завершить день ✓</button>
+  </div>
+</div>
+
+<!-- НАСТРОЙКИ -->
+<div class="modal" id="settingsModal">
+  <div class="modal-content">
+    <button class="modal-close" id="closeSettings">✕</button>
+    <span class="muted">PERSONAL SETTINGS</span>
+    <h2>Настройки</h2>
+
+    <div class="setting-row">
+      <div><b>Уведомления</b><small>Разрешить напоминания</small></div>
+      <button class="secondary-btn" id="notifyBtn">Включить</button>
+    </div>
+
+    <div class="setting-row">
+      <div><b>Время напоминания</b><small>Когда напомнить об уборке</small></div>
+      <input type="time" id="reminderTime" value="19:00">
+    </div>
+
+    <button class="primary-btn full-btn" id="saveSettings">Сохранить настройки</button>
+    <button class="danger-btn" id="resetBtn">Сбросить весь прогресс</button>
+    <p class="small-note">Напоминания браузера работают при разрешённых уведомлениях. Для надёжных фоновых уведомлений потребуется push-сервис.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
